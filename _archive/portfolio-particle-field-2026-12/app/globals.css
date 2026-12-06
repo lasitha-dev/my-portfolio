@@ -1,0 +1,300 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-dim: var(--dim);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
+  --color-data: var(--data);
+  --color-alert: var(--alert);
+  --font-sans: var(--f-body), system-ui, sans-serif;
+  --font-display: var(--f-display), system-ui, sans-serif;
+  --font-mono: var(--f-mono), ui-monospace, monospace;
+}
+
+:root {
+  --bg: #0b1418;
+  --panel: #111f25;
+  --line: #2a3d45;
+  --fg: #ece6da;
+  --dim: #a5b0b0;
+  --signal: #f2a93b;
+  --on-signal: #17110a;
+  --data: #3fb8af;
+  --alert: #ff7a5c;
+  --veil: rgb(11 20 24 / 0.82);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f3efe6;
+  --panel: #fbf8f1;
+  --line: #cfc8b8;
+  --fg: #14242b;
+  --dim: #4c5b61;
+  --signal: #94530a;
+  --on-signal: #ffffff;
+  --data: #0e6b78;
+  --alert: #b23a1e;
+  --veil: rgb(243 239 230 / 0.88);
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--signal);
+    color: var(--on-signal);
+  }
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  button,
+  summary,
+  select {
+    cursor: pointer;
+  }
+  section[id],
+  article[id] {
+    scroll-margin-top: 5rem;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .h-section {
+    font-weight: 700;
+    font-stretch: 112%;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    font-size: clamp(2.1rem, 5.2vw, 4rem);
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.9rem;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .btn:hover {
+    border-color: var(--signal);
+    color: var(--signal);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-main {
+    background: var(--signal);
+    color: var(--on-signal);
+    border-color: var(--signal);
+  }
+  .btn-main:hover {
+    color: var(--on-signal);
+    background: color-mix(in oklab, var(--signal) 84%, var(--fg));
+  }
+
+  .chip {
+    background: var(--bg);
+    min-height: 2.75rem;
+    padding: 0 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 0.925rem;
+    font-weight: 500;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .chip:hover {
+    border-color: var(--signal);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: var(--on-signal);
+  }
+
+  .tag {
+    font-size: 0.8125rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--dim);
+  }
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.28em;
+    transition: color 0.2s;
+  }
+  .link:hover {
+    color: var(--signal);
+  }
+
+  /* Keeps the particle field from competing with running text. */
+  .veil {
+    background: var(--veil);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  .lab {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+}
+
+/* Name entrance: letters rise and widen from condensed. */
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes widen {
+  from {
+    font-stretch: 62%;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.name-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.name-line > span {
+  display: inline-block;
+  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both, widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0s);
+}
+.enter {
+  animation: appear 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0.5s);
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.flow {
+  stroke-dasharray: 4 8;
+  animation: dash 1s linear infinite;
+}
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+.ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping 2.2s ease-out infinite;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  :root,
+  [data-theme] {
+    --bg: #fff;
+    --panel: #fff;
+    --fg: #000;
+    --dim: #333;
+    --line: #bbb;
+    --signal: #0e6b78;
+    --veil: #fff;
+  }
+  .no-print,
+  canvas,
+  .lab {
+    display: none !important;
+  }
+  section {
+    padding-block: 1rem !important;
+    min-height: 0 !important;
+  }
+}

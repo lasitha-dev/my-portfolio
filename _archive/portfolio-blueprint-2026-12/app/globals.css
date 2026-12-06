@@ -1,0 +1,334 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-dim: var(--dim);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
+  --color-data: var(--data);
+  --color-pencil: var(--pencil);
+  --color-alert: var(--alert);
+  --font-sans: var(--f-display), system-ui, sans-serif;
+  --font-display: var(--f-display), system-ui, sans-serif;
+  --font-prose: var(--f-prose), Georgia, serif;
+  --font-mono: var(--f-mono), ui-monospace, monospace;
+  /* Drafting corners: nothing is rounded except true circles. */
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+}
+
+/* Paper: navy ink, cobalt line, red pencil for Lasitha's own work. */
+:root {
+  --bg: #f0f2ee;
+  --panel: #fafbf8;
+  --line: #bcc5cc;
+  --fg: #14213d;
+  --dim: #4b5870;
+  --signal: #1f46c9;
+  --on-signal: #ffffff;
+  --data: #1f46c9;
+  --pencil: #c02d17;
+  --alert: #c02d17;
+  color-scheme: light;
+}
+
+/* Cyanotype: the same drawing as a blueprint, marked in yellow pencil. */
+[data-theme="dark"] {
+  --bg: #0e2750;
+  --panel: #133163;
+  --line: #3d5f97;
+  --fg: #eaf1fb;
+  --dim: #b7c8e4;
+  --signal: #b3d7ff;
+  --on-signal: #0b1f42;
+  --data: #86c5ff;
+  --pencil: #ffd257;
+  --alert: #ffab95;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--signal);
+    color: var(--on-signal);
+  }
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
+  button,
+  summary,
+  select {
+    cursor: pointer;
+  }
+  section[id],
+  article[id] {
+    scroll-margin-top: 4rem;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 94rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 3rem;
+    }
+  }
+
+  .prose-lg {
+    font-family: var(--font-prose);
+    font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+    line-height: 1.5;
+  }
+  .h-section {
+    font-weight: 800;
+    font-stretch: 100%;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-size: clamp(2rem, 4.6vw, 4rem);
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.9rem;
+    padding: 0 1.15rem;
+    font-weight: 600;
+    border: 1.5px solid var(--fg);
+    background: var(--bg);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn:disabled:hover {
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .btn-main {
+    background: var(--signal);
+    color: var(--on-signal);
+    border-color: var(--signal);
+  }
+  .btn-main:hover {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+  }
+
+  .chip {
+    background: var(--bg);
+    min-height: 2.75rem;
+    padding: 0 0.95rem;
+    border: 1.5px solid var(--line);
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .chip:hover {
+    border-color: var(--fg);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.28em;
+    transition: color 0.2s;
+  }
+  .link:hover {
+    color: var(--signal);
+  }
+
+  .lab {
+    background: var(--panel);
+    border: 1.5px solid var(--fg);
+    overflow: hidden;
+  }
+
+  /* Drafting grid, used only where something is drawn. */
+  .grid-paper {
+    --grid: color-mix(in oklab, var(--line) 38%, transparent);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+/* Self-drawing SVG. JavaScript only moves --p from 0 to 1; each part starts at --a and takes --t.
+   Without JavaScript, with reduced motion or in print, --p stays 1 and the drawing is complete. */
+.drawing {
+  --p: 1;
+  overflow: visible;
+}
+.drawing .ink,
+.drawing .fade {
+  --k: clamp(0, (var(--p) - var(--a, 0)) / var(--t, 0.12), 1);
+}
+.drawing .ink {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--k));
+  opacity: clamp(0, var(--k) * 60, 1);
+}
+.drawing .fade {
+  opacity: var(--k);
+}
+.drawing .mine {
+  stroke: var(--pencil);
+  stroke-width: 2.4;
+}
+.drawing text {
+  fill: var(--fg);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  font-stretch: 92%;
+}
+.drawing text.note {
+  fill: var(--dim);
+  font-weight: 500;
+  font-size: 16px;
+}
+@media (max-width: 767px) {
+  .drawing text {
+    font-size: 20px;
+    font-stretch: 78%;
+  }
+  .drawing text.note {
+    font-size: 19px;
+  }
+}
+.drawing text.pencil {
+  fill: var(--pencil);
+}
+.drawing .packet {
+  fill: var(--pencil);
+  opacity: clamp(0, (var(--p) - 0.92) * 20, 1);
+}
+
+svg text {
+  font-family: var(--font-display);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.enter {
+  animation: appear 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0.4s);
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.flow {
+  stroke-dasharray: 4 8;
+  animation: dash 1s linear infinite;
+}
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+.ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping 2.2s ease-out infinite;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .drawing {
+    --p: 1 !important;
+  }
+  .drawing .packet {
+    display: none;
+  }
+}
+
+@media print {
+  .drawing {
+    --p: 1 !important;
+  }
+  .no-print,
+  .lab {
+    display: none !important;
+  }
+  section {
+    padding-block: 1rem !important;
+    min-height: 0 !important;
+  }
+}

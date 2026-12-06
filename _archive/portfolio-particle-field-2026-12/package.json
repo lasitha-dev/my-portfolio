@@ -1,0 +1,35 @@
+{
+  "name": "lasitha-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "preview": "node scripts/serve.mjs",
+    "assets:map": "node scripts/build-map.mjs",
+    "assets:images": "node scripts/optimize-images.mjs",
+    "assets:github": "node scripts/github-snapshot.mjs"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "lenis": "^1.3.30",
+    "lucide-react": "^1.85.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}
