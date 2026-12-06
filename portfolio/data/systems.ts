@@ -1,0 +1,465 @@
+// Architectures as built. Sources: the CV, and the code and READMEs of each repository.
+// `mine` is set only where a README, branch plan, CV line or commit names Lasitha for that part.
+
+export type Kind = "client" | "service" | "data" | "ai" | "external";
+
+export interface Part {
+  id: string;
+  label: string;
+  tech: string;
+  kind: Kind;
+  layer: number;
+  note: string;
+  mine?: boolean;
+}
+
+export interface Hop {
+  from: string;
+  to: string;
+  text: string;
+}
+
+export interface System {
+  id: string;
+  title: string;
+  short: string;
+  kind: string;
+  year: string;
+  featured?: boolean;
+  summary: string;
+  myPart: string[];
+  stack: string[];
+  links: { label: string; href: string }[];
+  parts: Part[];
+  edges: [string, string][];
+  group?: { label: string; of: string[] };
+  flowName: string;
+  flow: Hop[];
+}
+
+const gh = "https://github.com/lasitha-dev";
+const solo = "The only contributor on the repository.";
+
+export const kinds: { id: Kind; label: string }[] = [
+  { id: "client", label: "Client" },
+  { id: "service", label: "Service" },
+  { id: "ai", label: "Model or agent" },
+  { id: "data", label: "Data store" },
+  { id: "external", label: "External" },
+];
+
+export const systems: System[] = [
+  {
+    id: "task-platform",
+    title: "Task Management System",
+    short: "Task platform",
+    kind: "Microservices on Azure, then hardened",
+    year: "2026",
+    featured: true,
+    summary: "A Kanban platform split into four services behind one API gateway. A second edition audited it against the OWASP Top 10 and fixed what the audit found.",
+    myPart: [
+      "Developed and deployed the Docker-based MERN services to Microsoft Azure.",
+      "Worked on reporting and analytics, so progress and status are visible on dashboards.",
+      "Owned gateway security in the hardened edition: Helmet headers, CORS policy, rate limiting and gateway audits.",
+    ],
+    stack: ["React", "Node.js", "Express", "MongoDB", "Docker", "Azure", "GitHub Actions", "OWASP ZAP"],
+    links: [
+      { label: "Original", href: `${gh}/Task-Management-System` },
+      { label: "Hardened edition", href: `${gh}/secure-task-management-system` },
+    ],
+    parts: [
+      { id: "web", label: "Web apps", tech: "React", kind: "client", layer: 0, note: "Front ends for users, the Kanban board and analytics." },
+      { id: "gw", label: "API gateway", tech: "Express", kind: "service", layer: 1, mine: true, note: "Proxies by path. Adds Helmet headers, an allow-list for origins and rate limits before anything reaches a service." },
+      { id: "user", label: "User service", tech: "Node.js", kind: "service", layer: 2, note: "Registration, login, JWT issue, Google OAuth 2.0 with OpenID Connect, and roles." },
+      { id: "task", label: "Task service", tech: "Node.js", kind: "service", layer: 2, note: "Boards, task lifecycle, deadline reminders and ownership checks." },
+      { id: "notif", label: "Notifications", tech: "Node.js", kind: "service", layer: 2, note: "In-app and email alerts for task changes and deadlines." },
+      { id: "rep", label: "Reporting", tech: "Node.js", kind: "service", layer: 2, mine: true, note: "Keeps a mirror of tasks and serves analytics from it." },
+      { id: "google", label: "Google OIDC", tech: "Identity provider", kind: "external", layer: 3, note: "Standards-based sign-in, added in the hardened edition." },
+      { id: "udb", label: "UsersDB", tech: "MongoDB", kind: "data", layer: 3, note: "Database per service." },
+      { id: "tdb", label: "TasksDB", tech: "MongoDB", kind: "data", layer: 3, note: "Database per service." },
+      { id: "ndb", label: "NotifyDB", tech: "MongoDB", kind: "data", layer: 3, note: "Database per service." },
+      { id: "mail", label: "Email", tech: "SMTP", kind: "external", layer: 3, note: "Delivers alerts outside the app." },
+      { id: "rdb", label: "ReportsDB", tech: "MongoDB", kind: "data", layer: 3, note: "Holds reports and the task mirror." },
+    ],
+    edges: [["web", "gw"], ["gw", "user"], ["gw", "task"], ["gw", "notif"], ["gw", "rep"], ["user", "google"], ["user", "udb"], ["task", "tdb"], ["notif", "ndb"], ["notif", "mail"], ["rep", "rdb"]],
+    group: { label: "Azure Container Apps", of: ["gw", "user", "task", "notif", "rep"] },
+    flowName: "Moving a card",
+    flow: [
+      { from: "web", to: "gw", text: "The board sends PUT /api/tasks/:id with a JWT." },
+      { from: "gw", to: "task", text: "Origin, headers and rate limit pass, so the gateway proxies by path." },
+      { from: "task", to: "tdb", text: "The caller owns the task, so the change is stored." },
+      { from: "task", to: "gw", text: "The task service posts to /api/notifications/internal with a service token." },
+      { from: "gw", to: "notif", text: "The gateway routes the event to notifications." },
+      { from: "notif", to: "mail", text: "An email alert goes out." },
+      { from: "rep", to: "gw", text: "Reporting asks for tasks with a five-minute internal token." },
+      { from: "gw", to: "task", text: "The gateway forwards the read." },
+      { from: "rep", to: "rdb", text: "The task mirror is refreshed for analytics." },
+    ],
+  },
+  {
+    id: "adrs-research",
+    title: "AI framework for livestock health",
+    short: "Livestock AI",
+    kind: "Final-year research, team of four",
+    year: "2026",
+    featured: true,
+    summary: "Joins image diagnostics, body condition, geospatial analysis and outbreak-risk forecasting in one veterinary review workflow.",
+    myPart: [
+      "Led Smart Diagnostics: a staged computer-vision pipeline for foot-and-mouth disease, lumpy skin disease and mastitis.",
+      "Led the evaluation reporting. Separate stage results: 90.11% ViT test accuracy, and 0.4078 mean IoU on 100 samples for lesion outlines.",
+      "Maintain the public research showcase site.",
+    ],
+    stack: ["Python", "FastAPI", "PyTorch", "TensorFlow", "YOLOv8", "React", "MongoDB"],
+    links: [
+      { label: "Research showcase", href: "https://adrs-website-coral.vercel.app/" },
+      { label: "Repository", href: `${gh}/R26-SE-013` },
+    ],
+    parts: [
+      { id: "web", label: "Portal", tech: "React, Vite", kind: "client", layer: 0, note: "Farmer and veterinary views." },
+      { id: "api", label: "Core API", tech: "FastAPI", kind: "service", layer: 1, note: "One application that mounts a router for each research module." },
+      { id: "yolo", label: "Detector", tech: "YOLOv8s", kind: "ai", layer: 2, mine: true, note: "Proposes the region of a photograph worth a closer look." },
+      { id: "bcs", label: "Body condition", tech: "CNN, LSTM", kind: "ai", layer: 2, note: "Wellness triage and body condition scoring, by a teammate." },
+      { id: "geo", label: "Geospatial", tech: "ST-DBSCAN", kind: "ai", layer: 2, note: "Clusters and spatial rankings of reports, by a teammate." },
+      { id: "risk", label: "Outbreak risk", tech: "Logistic models", kind: "ai", layer: 2, note: "District-month risk with climate inputs, by a teammate." },
+      { id: "vit", label: "Classifier", tech: "ViT-B/16", kind: "ai", layer: 3, mine: true, note: "Ranks candidate conditions for the cropped region." },
+      { id: "db", label: "Records", tech: "MongoDB", kind: "data", layer: 3, note: "Farms, cases, outbreak history and prediction runs." },
+      { id: "mask", label: "Lesion outline", tech: "ResNet50 mask", kind: "ai", layer: 4, mine: true, note: "Outlines lesions for review. Not a complete Mask R-CNN." },
+      { id: "sev", label: "Severity report", tech: "Scoring, LLM text", kind: "ai", layer: 4, mine: true, note: "Scores severity and drafts grounded reasoning for the vet." },
+      { id: "vet", label: "Vet review", tech: "Person in the loop", kind: "client", layer: 4, note: "A vet decides. A model suggestion never becomes a clinical record by itself." },
+    ],
+    edges: [["web", "api"], ["api", "yolo"], ["api", "bcs"], ["api", "geo"], ["api", "risk"], ["yolo", "vit"], ["vit", "mask"], ["mask", "sev"], ["sev", "vet"], ["db", "vet"], ["bcs", "db"], ["geo", "db"], ["risk", "db"]],
+    flowName: "Assessing a photograph",
+    flow: [
+      { from: "web", to: "api", text: "A cattle photograph is uploaded." },
+      { from: "api", to: "yolo", text: "Stage one looks for the region of interest." },
+      { from: "yolo", to: "vit", text: "The crop is classified and candidate conditions are ranked." },
+      { from: "vit", to: "mask", text: "Lesions are outlined." },
+      { from: "mask", to: "sev", text: "Severity is scored and reasoning drafted as supporting evidence." },
+      { from: "sev", to: "vet", text: "A veterinary officer reviews it." },
+      { from: "vet", to: "db", text: "Only a reviewed case is stored as confirmed." },
+      { from: "db", to: "geo", text: "Verified cases feed the geospatial view." },
+    ],
+  },
+  {
+    id: "solar-microgrid",
+    title: "Smart Solar Microgrid Trading",
+    short: "Solar microgrid",
+    kind: "Web, Android and C# API platform",
+    year: "2026",
+    featured: true,
+    summary: "Prosumers reserve energy slots at microgrid nodes and operators verify each transfer on site. Every rule lives in one C# Web API, so the clients cannot disagree.",
+    myPart: [
+      "Built the operator dashboard: current and pending bookings, transaction history and verification activity.",
+      "Contributed QR-backed transaction verification across the Android app and API.",
+      "Expanded view-model and data-layer tests for the operator flow.",
+    ],
+    stack: ["Kotlin", "C#", "ASP.NET Web API", "React", "MongoDB", "SQLite"],
+    links: [{ label: "Repository", href: `${gh}/smart-solar-microgrid-trading-system` }],
+    parts: [
+      { id: "pro", label: "Prosumer app", tech: "Android, Kotlin", kind: "client", layer: 0, note: "Finds nearby nodes and reserves slots." },
+      { id: "op", label: "Operator app", tech: "Android, Kotlin", kind: "client", layer: 0, mine: true, note: "Dashboard, booking history, filters and CameraX QR scanning." },
+      { id: "web", label: "Backoffice", tech: "React", kind: "client", layer: 0, note: "Manages users, prosumers and microgrid nodes." },
+      { id: "maps", label: "Google Maps", tech: "Maps API", kind: "external", layer: 1, note: "Nearby-node mapping." },
+      { id: "api", label: "Web API", tech: "C#, ASP.NET", kind: "service", layer: 1, note: "The only way to the data. Clients never touch MongoDB." },
+      { id: "lite", label: "Local cache", tech: "SQLite", kind: "data", layer: 1, note: "Bookings and operator audit entries kept on the device." },
+      { id: "auth", label: "Accounts", tech: "JWT", kind: "service", layer: 2, note: "Accounts, roles and activation." },
+      { id: "sta", label: "Stations", tech: "Service layer", kind: "service", layer: 2, note: "Nodes, capacity, slots and availability." },
+      { id: "res", label: "Reservations", tech: "Service layer", kind: "service", layer: 2, note: "Books at most seven days ahead. No change within twelve hours of the slot." },
+      { id: "ver", label: "QR verification", tech: "HMAC-SHA256", kind: "service", layer: 2, mine: true, note: "Signs booking payloads and verifies scans in constant time before a transfer is finalised." },
+      { id: "db", label: "Database", tech: "MongoDB", kind: "data", layer: 3, note: "Server-side store." },
+    ],
+    edges: [["pro", "maps"], ["pro", "api"], ["op", "api"], ["op", "lite"], ["web", "api"], ["api", "auth"], ["api", "sta"], ["api", "res"], ["api", "ver"], ["auth", "db"], ["sta", "db"], ["res", "db"], ["ver", "db"]],
+    flowName: "A verified energy transfer",
+    flow: [
+      { from: "pro", to: "api", text: "A prosumer asks for a slot." },
+      { from: "api", to: "res", text: "Within seven days, and the slot is still open." },
+      { from: "res", to: "db", text: "The reservation is stored as pending." },
+      { from: "op", to: "api", text: "The operator approves it." },
+      { from: "op", to: "lite", text: "Bookings are cached on the device." },
+      { from: "op", to: "api", text: "On site, the operator scans the prosumer's QR." },
+      { from: "api", to: "ver", text: "The signature and booking time are checked." },
+      { from: "ver", to: "db", text: "The transfer is finalised." },
+    ],
+  },
+  {
+    id: "adrs-system",
+    title: "Animal Disease Reporting System",
+    short: "Disease reporting",
+    kind: "Internship, University of Peradeniya",
+    year: "2025 to 2026",
+    featured: true,
+    summary: "One accurate place for farm, animal and disease records, with dashboards and reports that follow trends across districts.",
+    myPart: [
+      "Developed the system in Java, Spring Boot, Thymeleaf and PostgreSQL.",
+      "Built dashboards and configurable reports filtered by district and animal type.",
+      "Implemented role-based workflows for administrators, field and district officers.",
+    ],
+    stack: ["Java", "Spring Boot", "Spring Security", "Thymeleaf", "PostgreSQL"],
+    links: [
+      { label: "Repository", href: `${gh}/Animal-Disease-Reporting-System` },
+      { label: "Published abstract", href: "https://www.slva.org/data/files/Sessions/Scientific%20Sessions%202026/Docs/78th_SS_Abstract_Book_E_Version.pdf#page=88" },
+    ],
+    parts: [
+      { id: "web", label: "Officer browser", tech: "Thymeleaf pages", kind: "client", layer: 0, note: "Pages for administrators, field and district veterinary officers." },
+      { id: "sec", label: "Access control", tech: "Spring Security", kind: "service", layer: 1, note: "The role decides the landing page and what data is visible." },
+      { id: "vet", label: "Vet controller", tech: "Spring MVC", kind: "service", layer: 2, note: "Farms, animals and disease reporting." },
+      { id: "dash", label: "Dashboard", tech: "REST controller", kind: "service", layer: 2, note: "Statistics and chart data." },
+      { id: "conf", label: "Configuration", tech: "REST controller", kind: "service", layer: 2, note: "Master lists of diseases, animal types and farm types." },
+      { id: "farm", label: "Farm service", tech: "Service layer", kind: "service", layer: 3, note: "Farms with GPS position, farmer and type." },
+      { id: "rep", label: "Disease reports", tech: "Service layer", kind: "service", layer: 3, note: "Links a report to its farm and animal type." },
+      { id: "ana", label: "Analytics", tech: "Service layer", kind: "service", layer: 3, note: "Counts and trends by district, disease, animal type and date." },
+      { id: "mst", label: "Master lists", tech: "Service layer", kind: "service", layer: 3, note: "Diseases, animal types and farm types kept by administrators." },
+      { id: "db", label: "Database", tech: "PostgreSQL", kind: "data", layer: 4, note: "Reached through Spring Data repositories." },
+      { id: "file", label: "File storage", tech: "Local disk", kind: "data", layer: 4, note: "Uploaded files." },
+    ],
+    edges: [["web", "sec"], ["sec", "vet"], ["sec", "dash"], ["sec", "conf"], ["vet", "farm"], ["vet", "rep"], ["dash", "ana"], ["conf", "mst"], ["mst", "db"], ["farm", "db"], ["rep", "db"], ["rep", "file"], ["ana", "db"]],
+    flowName: "From a report to a trend",
+    flow: [
+      { from: "web", to: "sec", text: "A field officer signs in and lands on the page for that role." },
+      { from: "sec", to: "vet", text: "The officer reports a disease on a farm." },
+      { from: "vet", to: "rep", text: "The disease list is already filtered by animal type." },
+      { from: "rep", to: "db", text: "The report is saved against its farm." },
+      { from: "web", to: "sec", text: "A district officer opens the dashboard." },
+      { from: "sec", to: "dash", text: "Only that officer's scope is allowed through." },
+      { from: "dash", to: "ana", text: "Filters become a query." },
+      { from: "ana", to: "db", text: "Counts come back by district, disease and date." },
+    ],
+  },
+  {
+    id: "recruitment-swarm",
+    title: "Skills-Based Recruitment Swarm",
+    short: "Recruitment swarm",
+    kind: "Local multi-agent system",
+    year: "2026",
+    featured: true,
+    summary: "Four agents pass shared state through a LangGraph workflow on local models, so no CV leaves the machine.",
+    myPart: ["Built Agent 3, the Tech Evaluator.", "Wrote its QuestionBankTool and the automated evaluation for it."],
+    stack: ["Python", "LangGraph", "Ollama", "FastAPI", "Next.js", "pytest"],
+    links: [{ label: "Repository", href: `${gh}/Skills-Based-Recruitment-Swarm` }],
+    parts: [
+      { id: "web", label: "Upload page", tech: "Next.js", kind: "client", layer: 0, note: "Uploads a CV and follows the job." },
+      { id: "api", label: "Job API", tech: "FastAPI", kind: "service", layer: 1, note: "Accepts the upload, runs the graph in a worker and serves the report." },
+      { id: "jobs", label: "Job store", tech: "JSON files", kind: "data", layer: 1, note: "Job state kept on the local machine." },
+      { id: "par", label: "Profile Parser", tech: "Agent 1", kind: "ai", layer: 2, note: "Reads the CV with ResumeReaderTool." },
+      { id: "mar", label: "Market Scout", tech: "Agent 2", kind: "ai", layer: 2, note: "Adds salary context with SalaryBenchmarkTool." },
+      { id: "eva", label: "Tech Evaluator", tech: "Agent 3", kind: "ai", layer: 3, mine: true, note: "Finds skill gaps and picks questions for them." },
+      { id: "lead", label: "Lead agent", tech: "Agent 4", kind: "ai", layer: 3, note: "The Recruitment Lead. Writes the final report with ReportGeneratorTool." },
+      { id: "bank", label: "Question bank", tech: "QuestionBankTool", kind: "data", layer: 4, mine: true, note: "A validated local set of technical questions." },
+      { id: "llm", label: "Local models", tech: "Ollama", kind: "ai", layer: 4, note: "Small language models on the same machine. No paid keys." },
+    ],
+    edges: [["web", "api"], ["api", "jobs"], ["api", "par"], ["par", "mar"], ["mar", "eva"], ["eva", "lead"], ["eva", "bank"], ["eva", "llm"], ["lead", "llm"]],
+    flowName: "One candidate, start to finish",
+    flow: [
+      { from: "web", to: "api", text: "A CV and job description are uploaded." },
+      { from: "api", to: "jobs", text: "The job is recorded." },
+      { from: "api", to: "par", text: "The graph starts with the Profile Parser." },
+      { from: "par", to: "mar", text: "Found skills are written to shared state." },
+      { from: "mar", to: "eva", text: "Market data is added." },
+      { from: "eva", to: "bank", text: "Questions are fetched for the missing skills." },
+      { from: "eva", to: "llm", text: "The local model helps evaluate." },
+      { from: "eva", to: "lead", text: "The Recruitment Lead writes the report." },
+    ],
+  },
+  {
+    id: "food-ordering",
+    title: "Food Ordering and Delivery",
+    short: "Food ordering",
+    kind: "Cloud-native microservices",
+    year: "2025",
+    summary: "Customers order, restaurants manage menus and riders deliver, with live status updates.",
+    myPart: [solo],
+    stack: ["React", "Node.js", "Docker", "Kubernetes", "Redis", "Socket.io", "MongoDB Atlas"],
+    links: [{ label: "Repository", href: `${gh}/Food-Ordering-System` }],
+    parts: [
+      { id: "web", label: "Web app", tech: "React, Redux", kind: "client", layer: 0, note: "Customer, restaurant and delivery views." },
+      { id: "ing", label: "Ingress", tech: "Kubernetes", kind: "service", layer: 1, note: "Routes traffic into the cluster." },
+      { id: "auth", label: "Auth service", tech: "Node.js, JWT", kind: "service", layer: 2, note: "Login, roles, token refresh and service accounts." },
+      { id: "rest", label: "Restaurants", tech: "Node.js", kind: "service", layer: 2, note: "Menus and availability." },
+      { id: "ord", label: "Order service", tech: "Node.js", kind: "service", layer: 2, note: "Orders, payment handling and delivery assignment." },
+      { id: "not", label: "Notifications", tech: "Socket.io", kind: "service", layer: 2, note: "Order and delivery updates in real time." },
+      { id: "redis", label: "Token blacklist", tech: "Redis", kind: "data", layer: 3, note: "Revoked tokens and sessions." },
+      { id: "db", label: "Database", tech: "MongoDB Atlas", kind: "data", layer: 3, note: "Service data." },
+    ],
+    edges: [["web", "ing"], ["ing", "auth"], ["ing", "rest"], ["ing", "ord"], ["ing", "not"], ["auth", "redis"], ["auth", "db"], ["rest", "db"], ["ord", "db"], ["not", "db"], ["ord", "not"], ["ord", "auth"]],
+    flowName: "Placing an order",
+    flow: [
+      { from: "web", to: "ing", text: "The customer signs in." },
+      { from: "ing", to: "auth", text: "A token is issued." },
+      { from: "auth", to: "redis", text: "Revoked tokens are checked." },
+      { from: "ing", to: "ord", text: "The order arrives." },
+      { from: "ord", to: "auth", text: "The order service validates the token." },
+      { from: "ord", to: "db", text: "The order is stored." },
+      { from: "ord", to: "not", text: "A status event is raised." },
+      { from: "not", to: "ing", text: "Socket.io pushes the update back to the browser." },
+    ],
+  },
+  {
+    id: "eco-lens",
+    title: "Eco-Lens",
+    short: "Eco-Lens",
+    kind: "Mobile app, team of four",
+    year: "2025",
+    summary: "A sustainable shopping assistant that scores products from A to F and tracks personal goals.",
+    myPart: ["Implemented notifications and refresh tokens, and worked on the goals branch.", "Largest share of commits on the repository."],
+    stack: ["React Native", "Expo", "Node.js", "Express", "MongoDB", "Stripe"],
+    links: [{ label: "Repository", href: `${gh}/Eco-Lens` }],
+    parts: [
+      { id: "app", label: "Mobile app", tech: "React Native, Expo", kind: "client", layer: 0, note: "Android and iOS from one codebase, with fingerprint unlock." },
+      { id: "api", label: "API", tech: "Express", kind: "service", layer: 1, note: "REST routes for every feature." },
+      { id: "auth", label: "Accounts", tech: "JWT, refresh tokens", kind: "service", layer: 2, mine: true, note: "Sign-up, login, password reset and token refresh." },
+      { id: "rate", label: "Ratings", tech: "Weighted scoring", kind: "service", layer: 2, note: "Turns product criteria into an A to F score." },
+      { id: "rec", label: "Suggestions", tech: "Dynamic engine", kind: "service", layer: 2, note: "Suggests products from searches and preferences." },
+      { id: "ord", label: "Cart and orders", tech: "Express", kind: "service", layer: 2, note: "Checkout and order history." },
+      { id: "not", label: "Notifications", tech: "Express", kind: "service", layer: 2, mine: true, note: "In-app notifications." },
+      { id: "db", label: "Database", tech: "MongoDB", kind: "data", layer: 3, note: "Products, users, goals and orders." },
+      { id: "pay", label: "Stripe", tech: "Payments", kind: "external", layer: 3, note: "Card payments." },
+    ],
+    edges: [["app", "api"], ["api", "auth"], ["api", "rate"], ["api", "rec"], ["api", "ord"], ["api", "not"], ["auth", "db"], ["rate", "db"], ["rec", "db"], ["ord", "db"], ["not", "db"], ["ord", "pay"]],
+    flowName: "Scoring a product",
+    flow: [
+      { from: "app", to: "api", text: "The shopper searches for a product." },
+      { from: "api", to: "rate", text: "Criteria are weighted into an A to F score." },
+      { from: "rate", to: "db", text: "Product data and the rating are read." },
+      { from: "api", to: "rec", text: "Greener alternatives are suggested." },
+      { from: "api", to: "ord", text: "The shopper checks out." },
+      { from: "ord", to: "pay", text: "Stripe takes the payment." },
+    ],
+  },
+  {
+    id: "smart-waste",
+    title: "Smart Waste Management",
+    short: "Smart waste",
+    kind: "Mobile prototype, team of four",
+    year: "2025",
+    summary: "Crews follow routes and record bins; residents schedule pickups and pay bills. A prototype on mock data, with no backend.",
+    myPart: ["Bin and Collection Management: crew routes, recording collections by scan, and reporting exceptions."],
+    stack: ["React Native", "Expo", "React Context", "Jest"],
+    links: [{ label: "Repository", href: `${gh}/Smart-Waste-Management-System` }],
+    parts: [
+      { id: "app", label: "Mobile app", tech: "Expo", kind: "client", layer: 0, note: "One app for crews, residents and managers." },
+      { id: "nav", label: "Navigation", tech: "React Navigation", kind: "service", layer: 1, note: "Stacks and tabs." },
+      { id: "bin", label: "Bin collection", tech: "Screens", kind: "service", layer: 2, mine: true, note: "Routes, bin scans and exceptions." },
+      { id: "sch", label: "Scheduling", tech: "Screens", kind: "service", layer: 2, note: "Pickup requests and feedback." },
+      { id: "ana", label: "Analytics", tech: "Screens", kind: "service", layer: 2, note: "KPIs and reports." },
+      { id: "pay", label: "Payments", tech: "Screens", kind: "service", layer: 2, note: "Bills and recycling credits." },
+      { id: "ctx", label: "Shared state", tech: "React Context", kind: "service", layer: 3, note: "Bins, route, user and sign-in contexts." },
+      { id: "mock", label: "Mock data", tech: "Local module", kind: "data", layer: 4, note: "Stands in for a backend." },
+    ],
+    edges: [["app", "nav"], ["nav", "bin"], ["nav", "sch"], ["nav", "ana"], ["nav", "pay"], ["bin", "ctx"], ["sch", "ctx"], ["ana", "ctx"], ["pay", "ctx"], ["ctx", "mock"]],
+    flowName: "Recording a bin",
+    flow: [
+      { from: "app", to: "nav", text: "A crew member opens today's route." },
+      { from: "nav", to: "bin", text: "The next bin is scanned." },
+      { from: "bin", to: "ctx", text: "Bin and route state update together." },
+      { from: "ctx", to: "mock", text: "The mock store is updated." },
+    ],
+  },
+  {
+    id: "kafka-orders",
+    title: "Kafka order events",
+    short: "Kafka events",
+    kind: "Event-driven microservices lab",
+    year: "2026",
+    summary: "One order event, consumed independently by inventory and billing, with Kafka in KRaft mode.",
+    myPart: [solo],
+    stack: ["Java", "Spring Boot", "Spring Cloud Gateway", "Kafka", "Docker"],
+    links: [{ label: "Repository", href: `${gh}/lab_6` }],
+    parts: [
+      { id: "cli", label: "Client", tech: "HTTP", kind: "client", layer: 0, note: "Sends POST /orders." },
+      { id: "gw", label: "Gateway", tech: "Spring Cloud", kind: "service", layer: 1, note: "Port 8080. Routes /orders." },
+      { id: "ord", label: "Order service", tech: "Spring Boot", kind: "service", layer: 2, note: "Port 8081. Stores the order and publishes OrderCreatedEvent." },
+      { id: "kaf", label: "order-topic", tech: "Kafka, KRaft", kind: "data", layer: 3, note: "The event log. No ZooKeeper." },
+      { id: "inv", label: "Inventory", tech: "Spring Boot", kind: "service", layer: 4, note: "Port 8082. Consumes the event and updates stock." },
+      { id: "bil", label: "Billing", tech: "Spring Boot", kind: "service", layer: 4, note: "Port 8083. Consumes the event and generates an invoice." },
+    ],
+    edges: [["cli", "gw"], ["gw", "ord"], ["ord", "kaf"], ["kaf", "inv"], ["kaf", "bil"]],
+    flowName: "One order, two consumers",
+    flow: [
+      { from: "cli", to: "gw", text: "POST /orders." },
+      { from: "gw", to: "ord", text: "The gateway forwards it." },
+      { from: "ord", to: "kaf", text: "OrderCreatedEvent is published." },
+      { from: "kaf", to: "inv", text: "Inventory updates stock." },
+      { from: "kaf", to: "bil", text: "Billing generates an invoice, without knowing about inventory." },
+    ],
+  },
+  {
+    id: "campusnav",
+    title: "CampusNav",
+    short: "CampusNav",
+    kind: "MERN web app",
+    year: "2025",
+    summary: "Helps new students find lecture halls and buildings.",
+    myPart: [solo],
+    stack: ["React", "Material UI", "Node.js", "Express", "MongoDB"],
+    links: [{ label: "Repository", href: `${gh}/CampusNav` }],
+    parts: [
+      { id: "web", label: "Web app", tech: "React, Material UI", kind: "client", layer: 0, note: "Search and filter buildings and halls." },
+      { id: "api", label: "API", tech: "Express", kind: "service", layer: 1, note: "REST routes." },
+      { id: "bld", label: "Buildings", tech: "Controller", kind: "service", layer: 2, note: "Create, read, update and delete buildings." },
+      { id: "hal", label: "Halls", tech: "Controller", kind: "service", layer: 2, note: "Halls belong to a building." },
+      { id: "db", label: "Database", tech: "MongoDB", kind: "data", layer: 3, note: "Building and hall documents." },
+    ],
+    edges: [["web", "api"], ["api", "bld"], ["api", "hal"], ["bld", "db"], ["hal", "db"]],
+    flowName: "Finding a hall",
+    flow: [
+      { from: "web", to: "api", text: "A student searches for a hall." },
+      { from: "api", to: "hal", text: "Halls are filtered by building." },
+      { from: "hal", to: "db", text: "Location, floor and capacity are returned." },
+    ],
+  },
+  {
+    id: "worldexplorer",
+    title: "WorldExplorer",
+    short: "WorldExplorer",
+    kind: "MERN web app",
+    year: "2025",
+    summary: "Country explorer with accounts, search and region filters.",
+    myPart: [solo],
+    stack: ["React", "Material UI", "Express", "MongoDB", "JWT"],
+    links: [{ label: "Repository", href: `${gh}/WorldExplorer` }],
+    parts: [
+      { id: "web", label: "Web app", tech: "React, Material UI", kind: "client", layer: 0, note: "Browse, search and filter countries." },
+      { id: "cou", label: "REST Countries", tech: "Public API", kind: "external", layer: 1, note: "Country data, called from the browser." },
+      { id: "api", label: "Accounts API", tech: "Express", kind: "service", layer: 1, note: "Registration, login and profile." },
+      { id: "db", label: "Users", tech: "MongoDB", kind: "data", layer: 2, note: "User accounts." },
+    ],
+    edges: [["web", "cou"], ["web", "api"], ["api", "db"]],
+    flowName: "Signing in and exploring",
+    flow: [
+      { from: "web", to: "api", text: "The user signs in and receives a JWT." },
+      { from: "api", to: "db", text: "The account is checked." },
+      { from: "web", to: "cou", text: "Countries are fetched by name, region or code." },
+    ],
+  },
+  {
+    id: "media-gallery",
+    title: "Media Gallery",
+    short: "Media gallery",
+    kind: "MERN web app",
+    year: "2025",
+    summary: "Media library with Google sign-in, OTP email verification and zip downloads.",
+    myPart: [solo],
+    stack: ["React", "Vite", "Express", "MongoDB", "Cloudinary", "Passport"],
+    links: [{ label: "Repository", href: `${gh}/Media-Gallery-Management-System` }],
+    parts: [
+      { id: "web", label: "Web app", tech: "React, Vite", kind: "client", layer: 0, note: "Upload, gallery and sharing." },
+      { id: "api", label: "API", tech: "Express", kind: "service", layer: 1, note: "REST routes behind auth middleware." },
+      { id: "auth", label: "Auth", tech: "JWT, Passport", kind: "service", layer: 2, note: "Password, OTP and Google sign-in." },
+      { id: "med", label: "Media", tech: "Multer, Archiver", kind: "service", layer: 2, note: "Uploads, metadata and zip downloads." },
+      { id: "goo", label: "Google OAuth", tech: "Identity provider", kind: "external", layer: 3, note: "Sign-in." },
+      { id: "mail", label: "Email", tech: "Nodemailer", kind: "external", layer: 3, note: "One-time codes." },
+      { id: "db", label: "Database", tech: "MongoDB", kind: "data", layer: 3, note: "Users and media metadata." },
+      { id: "cdn", label: "File store", tech: "Cloudinary", kind: "external", layer: 3, note: "The media files." },
+    ],
+    edges: [["web", "api"], ["api", "auth"], ["api", "med"], ["auth", "goo"], ["auth", "mail"], ["auth", "db"], ["med", "db"], ["med", "cdn"]],
+    flowName: "Uploading a photo",
+    flow: [
+      { from: "web", to: "api", text: "A signed-in user uploads a photo." },
+      { from: "api", to: "med", text: "The token is valid, so the media controller takes it." },
+      { from: "med", to: "cdn", text: "The file goes to Cloudinary." },
+      { from: "med", to: "db", text: "Title, tags and sharing status are stored." },
+    ],
+  },
+];
+
+export const systemById = new Map(systems.map((s) => [s.id, s]));
